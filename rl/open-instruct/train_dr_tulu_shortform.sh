@@ -1,5 +1,5 @@
 model_name=rl-research/DR-Tulu-8B
-dataset_list="rl-research/filtered_webshaper_rl_data_251224 1.0"
+dataset_list="rl-research/verifiable_synthetic_o3_verified_training 1.0"
 exp_name="dr-tulu-rl-shortform"
 # if you want to add the rar data, convert it to our format and then add to the dataset list, e.g.:
 # dataset_list="rl-research/dr-tulu-rl-data 1.0 rl-rag/RaR-Medicine-20k-o3-mini-converted 3000 rl-rag/RaR-Science-20k-o3-mini-converted 1000"
@@ -42,9 +42,9 @@ uv run --extra compile python open_instruct/grpo_fast.py \
         --output_dir $OUTPUT_DIR/output \
         --kl_estimator kl3 \
         --dataset_mixer_list ${dataset_list} \
-        --dataset_mixer_list_splits train \
+        --dataset_mixer_list_splits train_hard \
         --dataset_mixer_eval_list rl-research/filtered_webshaper_rl_data_251224 16 \
-        --dataset_mixer_eval_list_splits train \
+        --dataset_mixer_eval_list_splits train_hard \
         --overwrite_reward_fn_tag re_search_llm_judge \
         --apply_adaptive_rubric_reward false \
         --max_token_length 24576 \
@@ -70,7 +70,7 @@ uv run --extra compile python open_instruct/grpo_fast.py \
         --try_launch_beaker_eval_jobs_on_weka False \
         --gradient_checkpointing \
         --with_tracking \
-        --max_tool_calls 20 \
+        --max_tool_calls 50 \
         --only_reward_good_outputs False \
         --tools mcp \
         --checkpoint_state_freq 5 \

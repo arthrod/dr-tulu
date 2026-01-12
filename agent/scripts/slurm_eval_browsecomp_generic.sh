@@ -26,11 +26,18 @@ fi
 DATASET="browsecomp"
 EVAL_OUTPUT_DIR="/gpfs/scrubbed/rulins/dr-tulu/eval_output/dr-tulu-shortform-${DATASET}-step${STEP}-n${NUM_EXAMPLES}"
 
-# Server ports
-MODEL_PORT=30001
-BROWSE_MODEL_PORT=30002
-MCP_PORT=8000
+# Server ports - use dynamic ports based on SLURM job ID to avoid conflicts
+PORT_OFFSET=$((${SLURM_JOB_ID:-$$} % 1000))
+MODEL_PORT=$((30000 + PORT_OFFSET))
+BROWSE_MODEL_PORT=$((31000 + PORT_OFFSET))
+MCP_PORT=$((8000 + PORT_OFFSET))
 MAX_CONCURRENT=20
+
+echo "Using ports: MODEL=$MODEL_PORT, BROWSE=$BROWSE_MODEL_PORT, MCP=$MCP_PORT"
+
+# Export MCP port for the workflow to use
+export MCP_TRANSPORT_PORT=$MCP_PORT
+export MCP_TRANSPORT_HOST=localhost
 
 echo "=============================================="
 echo "Evaluating checkpoint on $DATASET (n=$NUM_EXAMPLES)"
@@ -130,7 +137,7 @@ python workflows/auto_search_sft.py \
     --batch-size $MAX_CONCURRENT \
     --use-cache \
     --config workflows/auto_search_sft.yaml \
-    --config-overrides "search_agent_model_name=$CKPT_DIR,use_browse_agent=true,search_agent_max_tool_calls=20,browse_tool_name=jina" \
+    --config-overrides "search_agent_model_name=$CKPT_DIR,search_agent_base_url=http://localhost:$MODEL_PORT/v1,browse_agent_base_url=http://localhost:$BROWSE_MODEL_PORT/v1,use_browse_agent=true,search_agent_max_tool_calls=20,browse_tool_name=jina" \
     --output "$EVAL_OUTPUT_DIR/${DATASET}.jsonl"
 
 # ============================================

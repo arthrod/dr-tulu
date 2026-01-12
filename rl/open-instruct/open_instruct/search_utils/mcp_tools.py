@@ -85,7 +85,8 @@ class MCPTool(Tool):
         self.stop_strings = []
         # Allow selecting transport via arg or env; default to StreamableHttpTransport
         self.transport_type = transport_type or os.environ.get("MCP_TRANSPORT", "StreamableHttpTransport")
-        self.mcp_host = mcp_host or os.environ.get("MCP_TRANSPORT_HOST", "0.0.0.0")
+        # NOTE: Use localhost for client connections, not 0.0.0.0 (which is only for server binding)
+        self.mcp_host = mcp_host or os.environ.get("MCP_TRANSPORT_HOST", "localhost")
         if self.mcp_host is not None:
             os.environ["MCP_TRANSPORT_HOST"] = str(self.mcp_host)
         self.mcp_port = mcp_port or os.environ.get("MCP_TRANSPORT_PORT", 8000)

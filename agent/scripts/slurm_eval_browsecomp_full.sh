@@ -14,15 +14,15 @@
 
 set -e
 
-# Defaults
+# Defaults (respect environment variables if set)
 MODEL_NAME="${MODEL_NAME:-rl-research/DR-Tulu-8B}"
 MODEL_TAG="${MODEL_TAG:-base}"
 NUM_EXAMPLES="${NUM_EXAMPLES:-1000}"
+MAX_TOOL_CALLS="${MAX_TOOL_CALLS:-20}"
+DATASET="${DATASET:-browsecomp}"
+EVAL_OUTPUT_DIR="${EVAL_OUTPUT_DIR:-/gpfs/scrubbed/rulins/dr-tulu/eval_output/dr-tulu-shortform-${DATASET}-${MODEL_TAG}-n${NUM_EXAMPLES}}"
 
-DATASET="browsecomp"
-EVAL_OUTPUT_DIR="/gpfs/scrubbed/rulins/dr-tulu/eval_output/dr-tulu-shortform-${DATASET}-${MODEL_TAG}-n${NUM_EXAMPLES}"
-
-# Server ports
+# Fixed server ports (run one job at a time)
 MODEL_PORT=30001
 BROWSE_MODEL_PORT=30002
 MCP_PORT=8000
@@ -31,10 +31,11 @@ MAX_CONCURRENT=20
 echo "=============================================="
 echo "Evaluating on $DATASET (n=$NUM_EXAMPLES)"
 echo "=============================================="
-echo "Model:      $MODEL_NAME"
-echo "Tag:        $MODEL_TAG"
-echo "Samples:    $NUM_EXAMPLES"
-echo "Output dir: $EVAL_OUTPUT_DIR"
+echo "Model:        $MODEL_NAME"
+echo "Tag:          $MODEL_TAG"
+echo "Samples:      $NUM_EXAMPLES"
+echo "Max tools:    $MAX_TOOL_CALLS"
+echo "Output dir:   $EVAL_OUTPUT_DIR"
 echo "=============================================="
 
 # ============================================
@@ -126,7 +127,7 @@ python workflows/auto_search_sft.py \
     --batch-size $MAX_CONCURRENT \
     --use-cache \
     --config workflows/auto_search_sft.yaml \
-    --config-overrides "search_agent_model_name=$MODEL_NAME,use_browse_agent=true,search_agent_max_tool_calls=20,browse_tool_name=jina" \
+    --config-overrides "search_agent_model_name=$MODEL_NAME,search_agent_base_url=http://localhost:$MODEL_PORT/v1,browse_agent_base_url=http://localhost:$BROWSE_MODEL_PORT/v1,use_browse_agent=true,search_agent_max_tool_calls=$MAX_TOOL_CALLS,browse_tool_name=jina" \
     --output "$EVAL_OUTPUT_DIR/${DATASET}.jsonl"
 
 # ============================================
