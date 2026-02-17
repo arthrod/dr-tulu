@@ -1,0 +1,20 @@
+{
+  "mmdr_sft_multiturn": {
+    "file_name": "mmdr-sft-trajectories-260209-multiturn.json",
+    "formatting": "sharegpt",
+    "columns": {
+      "messages": "conversations",
+      "tools": "tools"
+    },
+    "tags": {
+      "role_tag": "from",
+      "content_tag": "value",
+      "user_tag": "human",
+      "assistant_tag": "gpt",
+      "observation_tag": "observation",
+      "function_tag": "function_call",
+      "system_tag": "system"
+    }
+  }
+}
+
