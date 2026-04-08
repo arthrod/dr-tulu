@@ -281,7 +281,7 @@ torch==2.6.0+cu124 ; sys_platform != 'darwin'
 torchaudio==2.6.0
 torchvision==0.21.0
 tqdm==4.67.1
-transformers==4.52.4
+transformers==5.0.0rc3
 trimesh==4.9.0
 triton==3.2.0
 typer==0.16.0
