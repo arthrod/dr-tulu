@@ -228,7 +228,7 @@ pyopenssl==25.3.0
 pyparsing==3.2.3
 pypdfium2==5.0.0
 pyperclip==1.9.0
-pytest==8.4.0
+pytest==9.0.3
 python-dateutil==2.9.0.post0
 python-dotenv==1.1.0
 python-json-logger==3.3.0
